@@ -1,0 +1,19 @@
+{
+  "name": "outdoorscore-user-service",
+  "version": "1.0.0",
+  "description": "User & Activity Service (Node.js + Express) - gestión de usuarios, preferencias y favoritos",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "mongoose": "^8.7.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "swagger-ui-express": "^5.0.1",
+    "yamljs": "^0.3.0"
+  }
+}

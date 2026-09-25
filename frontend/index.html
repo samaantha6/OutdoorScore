@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OutdoorScore — ¿Cuándo salir al aire libre?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <header class="app-header">
+      <span class="app-header__mark">🌲</span>
+      <span class="app-header__name">OutdoorScore</span>
+    </header>
+
+    <main id="view-root">
+
+      <!-- ================= PANTALLA 1: INICIO ================= -->
+      <section class="screen" id="screen-home" data-screen>
+        <h1 class="hero-title">¿Qué quieres<br/>hacer hoy?</h1>
+        <p class="hero-sub">Elige una actividad y te decimos si el momento es bueno.</p>
+
+        <div class="activity-grid" id="activity-grid" role="listbox" aria-label="Actividad">
+          <!-- rellenado por JS -->
+        </div>
+
+        <label class="field">
+          <span class="field__label">Ubicación</span>
+          <div class="field__input-row">
+            <span class="field__icon">📍</span>
+            <input type="text" id="location-input" placeholder="Bilbao" value="Bilbao" />
+          </div>
+        </label>
+
+        <details class="prefs">
+          <summary>Ajustar mis preferencias</summary>
+          <label class="slider-field">
+            <span>Tolerancia al frío</span>
+            <input type="range" min="0" max="1" step="0.1" value="0.5" id="pref-cold" />
+          </label>
+          <label class="slider-field">
+            <span>Tolerancia a la lluvia</span>
+            <input type="range" min="0" max="1" step="0.1" value="0.5" id="pref-rain" />
+          </label>
+          <label class="slider-field">
+            <span>Tolerancia al viento</span>
+            <input type="range" min="0" max="1" step="0.1" value="0.5" id="pref-wind" />
+          </label>
+        </details>
+
+        <button class="btn-primary" id="btn-calcular">CALCULAR</button>
+        <p class="form-error" id="home-error" hidden></p>
+      </section>
+
+      <!-- ================= PANTALLA 2: RESULTADO ================= -->
+      <section class="screen" id="screen-result" data-screen hidden>
+        <button class="btn-back" id="btn-back-home">← <span id="result-breadcrumb">Ubicación · Actividad</span></button>
+
+        <div class="score-dial" id="score-dial">
+          <svg viewBox="0 0 120 120" class="score-dial__ring">
+            <circle cx="60" cy="60" r="52" class="score-dial__track" />
+            <circle cx="60" cy="60" r="52" class="score-dial__value" id="score-arc" />
+          </svg>
+          <div class="score-dial__center">
+            <span class="score-dial__number" id="score-number">--</span>
+            <span class="score-dial__label">OUTDOORSCORE</span>
+          </div>
+        </div>
+
+        <p class="score-verdict" id="score-verdict">Calculando…</p>
+
+        <div class="metric-row" id="metric-row">
+          <!-- rellenado por JS: temp, viento, lluvia, UV -->
+        </div>
+
+        <h2 class="section-heading">Mejores momentos</h2>
+        <ol class="top3-list" id="top3-list">
+          <!-- rellenado por JS -->
+        </ol>
+
+        <button class="btn-secondary" id="btn-ver-comparativa">Ver comparativa de días</button>
+        <button class="btn-ghost" id="btn-fav">☆ Guardar como favorito</button>
+      </section>
+
+      <!-- ================= PANTALLA 3: COMPARATIVAS ================= -->
+      <section class="screen" id="screen-compare" data-screen hidden>
+        <button class="btn-back" id="btn-back-result">← Resultado</button>
+        <h1 class="hero-title hero-title--small">¿Mejor día<br/>para salir?</h1>
+
+        <div class="day-bars" id="day-bars">
+          <!-- rellenado por JS -->
+        </div>
+
+        <div class="best-callout" id="best-callout"></div>
+      </section>
+
+    </main>
+
+    <p class="status-line" id="status-line" aria-live="polite"></p>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

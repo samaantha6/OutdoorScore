@@ -1,0 +1,28 @@
+"""
+Configuración central del Outdoor Analysis Service.
+Lee variables de entorno (ver .env.example) para las claves de las APIs
+meteorológica y de calidad del aire.
+"""
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    app_name: str = "OutdoorScore - Analysis Service"
+    port: int = 8001
+
+    # API meteorológica (Open-Meteo no requiere API key; si usas otra, añade key aquí)
+    weather_api_base_url: str = "https://api.open-meteo.com/v1/forecast"
+
+    # API de calidad del aire (Open-Meteo Air Quality API)
+    air_quality_api_base_url: str = "https://air-quality-api.open-meteo.com/v1/air-quality"
+
+    # Geocoding para resolver "Bilbao" -> lat/lon
+    geocoding_api_base_url: str = "https://geocoding-api.open-meteo.com/v1/search"
+
+    request_timeout_seconds: float = 8.0
+
+    class Config:
+        env_file = ".env"
+
+
+settings = Settings()

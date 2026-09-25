@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: outdoorscore-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  user-service:
+    build: ./services/user-service
+    container_name: outdoorscore-user-service
+    environment:
+      - PORT=4001
+      - MONGODB_URI=mongodb://mongo:27017/outdoorscore
+    ports:
+      - "4001:4001"
+    depends_on:
+      - mongo
+
+  analysis-service:
+    build: ./services/analysis-service
+    container_name: outdoorscore-analysis-service
+    environment:
+      - PORT=8001
+    ports:
+      - "8001:8001"
+
+  gateway:
+    build: ./gateway
+    container_name: outdoorscore-gateway
+    environment:
+      - PORT=3000
+      - USER_SERVICE_URL=http://user-service:4001
+      - ANALYSIS_SERVICE_URL=http://analysis-service:8001
+    ports:
+      - "3000:3000"
+    depends_on:
+      - user-service
+      - analysis-service
+
+  frontend:
+    image: nginx:alpine
+    container_name: outdoorscore-frontend
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      - gateway
+
+volumes:
+  mongo-data:

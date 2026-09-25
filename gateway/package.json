@@ -1,0 +1,17 @@
+{
+  "name": "outdoorscore-gateway",
+  "version": "1.0.0",
+  "description": "API Gateway / Controller - enrutado, autenticación y agregación de respuestas",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "http-proxy-middleware": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5"
+  }
+}
