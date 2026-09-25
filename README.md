@@ -1,136 +1,118 @@
 # OutdoorScore
 
-> ¿Cuándo y dónde es el mejor momento para salir al aire libre?
+> Find the best time and place to enjoy the outdoors.
 
-Aplicación web que calcula la idoneidad de las condiciones meteorológicas y
-ambientales para distintas actividades al aire libre, con arquitectura de
-microservicios (Node.js + Python) y datos abiertos en tiempo real.
+OutdoorScore is a responsive web application that combines open weather and air-quality data with activity-specific scoring. The project keeps the original microservice architecture (HTML5/JS SPA + Node.js Gateway + Node.js User Service + Python/FastAPI Analysis Service + MongoDB) and adds a richer desktop-first interface that adapts to mobile.
 
-Trabajo Fin — Desarrollo de Aplicaciones Web · Proyecto individual.
+## Main features
 
-## Arquitectura
+- **English first**, with a complete Spanish UI toggle.
+- **Desktop-first responsive design**, with a mobile layout for smaller screens.
+- Activity selection: hiking, running, cycling, picnic, camping, photography and dog walking.
+- **Interactive map** using Leaflet + OpenStreetMap tiles: click the map or drag the pin to choose coordinates.
+- **Location search with suggestions** backed by the Open-Meteo geocoding service.
+- Weather + air-quality OutdoorScore from 0–100, activity-specific weights and personal tolerances.
+- Best three hours and multi-day comparison.
+- **Optional AI insights** after every calculation. The analysis service can use the Gemini API through a server-side key; without a key the app keeps working with a deterministic local explanation fallback.
+- **Optional accounts**: users can calculate without registering. After a result, they can choose to save it. Registration/login uses JWT and passwords are hashed with bcrypt.
+- Saved result history in MongoDB.
+- Docker architecture is preserved.
 
+## Architecture
+
+```text
+                         ┌──────────────────────────────┐
+                         │ Responsive Frontend           │
+                         │ HTML5 + CSS3 + Vanilla JS    │
+                         │ Leaflet map + bilingual UI    │
+                         └──────────────┬───────────────┘
+                                        │ /api
+                         ┌──────────────▼───────────────┐
+                         │ API Gateway :3000             │
+                         │ Node.js + Express             │
+                         └───────────┬───────────┬───────┘
+                                     │           │
+                      ┌──────────────▼──┐    ┌──▼─────────────────┐
+                      │ User Service    │    │ Analysis Service   │
+                      │ Node + MongoDB  │    │ Python + FastAPI   │
+                      │ :4001           │    │ :8001              │
+                      └───────┬────────┘    └───────┬────────────┘
+                              │                      │
+                         ┌────▼─────┐       ┌────────▼───────────┐
+                         │ MongoDB   │       │ Open-Meteo         │
+                         │ :27017    │       │ + optional Gemini │
+                         └───────────┘       └────────────────────┘
 ```
-                     ┌─────────────────────────┐
-                     │   Frontend SPA (HTML/JS) │
-                     └────────────┬────────────┘
-                                  │ fetch
-                     ┌────────────▼────────────┐
-                     │   API Gateway (Node.js)  │  :3000
-                     │   enrutado · agregación  │
-                     └──────┬─────────────┬─────┘
-                            │             │
-            ┌───────────────▼──┐   ┌──────▼──────────────┐
-            │ User & Activity   │   │ Outdoor Analysis     │
-            │ Service (Node.js) │   │ Service (Python)      │
-            │ :4001             │   │ :8001                 │
-            └──────┬────────────┘   └──────┬─────────────────┘
-                   │                        │
-            ┌──────▼──────┐        ┌────────▼────────────────┐
-            │  MongoDB     │        │ APIs externas: meteo +   │
-            │  :27017      │        │ calidad del aire (abiertas)│
-            └──────────────┘        └──────────────────────────┘
-```
 
-## Componentes
-
-| Carpeta | Stack | Responsabilidad |
-|---|---|---|
-| `frontend/` | HTML5 · CSS3 · JS vanilla (SPA) | Interfaz de usuario |
-| `gateway/` | Node.js · Express | Punto único de entrada, enrutado hacia microservicios |
-| `services/user-service/` | Node.js · Express · MongoDB | Usuarios, preferencias, favoritos |
-| `services/analysis-service/` | Python · FastAPI | Cálculo del OutdoorScore, recomendaciones, comparativas |
-
-## Puesta en marcha
-
-### Opción A — Docker (recomendado)
+## Run with Docker
 
 ```bash
 docker compose up --build
 ```
 
-Servicios disponibles:
 - Frontend: http://localhost:8080
-- API Gateway: http://localhost:3000
-- User service (docs): http://localhost:4001/health
-- Analysis service (Swagger): http://localhost:8001/docs
+- Gateway: http://localhost:3000
+- User service: http://localhost:4001/health
+- Analysis service Swagger: http://localhost:8001/docs
 
-### Opción B — Manual (desarrollo)
+### Optional AI setup
 
-**1. MongoDB** (necesitas Mongo corriendo en local, o usa Docker solo para esto: `docker run -p 27017:27017 mongo:7`)
+The Gemini API currently provides a Free tier for supported models/projects, subject to its current rate limits. Create a key in Google AI Studio and export it before starting Docker:
 
-**2. Analysis service (Python)**
 ```bash
-cd services/analysis-service
-python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-uvicorn app.main:app --reload --port 8001
+export GEMINI_API_KEY="your-key"
+export GEMINI_MODEL="gemini-3.8-flash"
+docker compose up --build
 ```
 
-**3. User service (Node.js)**
-```bash
-cd services/user-service
-npm install
-cp .env.example .env
-npm run dev
-```
+The key stays server-side in the Analysis Service; it is never placed in the frontend.
 
-**4. API Gateway**
-```bash
-cd gateway
-npm install
-cp .env.example .env
-npm run dev
-```
+## API additions
 
-**5. Frontend**
+### Analysis Service
 
-Sirve `frontend/` con cualquier servidor estático, por ejemplo:
-```bash
-cd frontend
-python -m http.server 8080
-```
-Abre http://localhost:8080
+- `GET /geocode?q=...` — location suggestions.
+- `POST /ai-insights` — concise AI explanations of the calculated score.
+- Existing `/score`, `/forecast-score`, `/compare` endpoints remain available.
 
-## Documentación de las APIs
+### User Service
 
-- **Analysis Service**: OpenAPI/Swagger autogenerado en `/docs` (FastAPI).
-- **User Service / Gateway**: pendiente de generar `openapi.yaml` (ver TODO).
+- `POST /auth/register` — create account and return JWT.
+- `POST /auth/login` — authenticate and return JWT.
+- `GET /auth/me` — validate the current session.
+- `GET /history` — list saved calculations for the authenticated user.
+- `POST /history` — save a calculation.
+- Existing users/favorites routes remain available.
 
-## Endpoints principales
+## Location provider note
 
-### Outdoor Analysis Service (Python)
-- `POST /score` — calcula el OutdoorScore para actividad + ubicación
-- `GET /forecast-score` — versión GET, consumida por el frontend
-- `GET /activity/{type}/recommendations` — mejor momento (1ª/2ª/3ª opción)
-- `GET /compare` — comparativa entre días
+The search suggestions use Open-Meteo geocoding instead of the public Nominatim autocomplete endpoint. This avoids using Nominatim's public service for client-side autocomplete. The map itself uses OpenStreetMap tiles and displays the required attribution.
 
-### User & Activity Service (Node.js)
-- `POST /users` · `GET /users/{id}` · `PATCH /users/{id}`
-- `POST /favorites` · `GET /favorites?userId=...` · `DELETE /favorites/{id}`
+## Project structure
 
-Todos estos endpoints se consumen a través del Gateway bajo el prefijo `/api/...`.
+| Folder | Responsibility |
+|---|---|
+| `frontend/` | Responsive SPA, map, bilingual UI, auth/save flows |
+| `gateway/` | API Gateway and routing |
+| `services/user-service/` | Accounts, JWT auth, favorites and saved history |
+| `services/analysis-service/` | Weather retrieval, scoring, geocoding and AI insights |
+| `docker-compose.yml` | MongoDB + all application services |
 
-## Estado del proyecto (primera entrega)
+The original project files and Docker setup are retained; the new functionality is layered onto the existing architecture.
 
-- [x] Estructura de microservicios y Gateway funcional
-- [x] Motor de cálculo del OutdoorScore (ponderado por actividad)
-- [x] Integración con datos abiertos (Open-Meteo: meteo + calidad del aire)
-- [x] CRUD de usuarios y favoritos con MongoDB
-- [x] SPA con las 3 pantallas del sketch (Inicio, Resultado, Comparativas)
-- [ ] Autenticación de usuarios (JWT) en el Gateway
-- [ ] Catálogo relacional de actividades/ubicaciones (MySQL/PostgreSQL)
-- [ ] Tests automatizados
-- [ ] Documentación OpenAPI del User Service y del Gateway
+## Environment variables
 
-## Notas técnicas
+OutdoorScore uses a real `.env` file at the project root. It is intentionally ignored by Git so API keys and secrets are not uploaded to GitHub.
 
-- El proveedor de datos abiertos usado por defecto es **Open-Meteo**
-  (gratuito, sin API key), tal y como se describe en la slide 06. Es
-  fácilmente sustituible por AEMET o un portal de datos abiertos regional
-  cambiando únicamente `services/analysis-service/app/services/weather_client.py`.
-- El algoritmo de scoring vive en `services/analysis-service/app/services/scoring.py`
-  y usa curvas de idoneidad (triangular/lineal) ponderadas por actividad,
-  ajustables mediante las preferencias del usuario (tolerancia al frío,
-  lluvia y viento).
+Before starting Docker, edit `.env` and set:
+
+- `GEMINI_API_KEY`: your Google AI Studio Gemini API key. This enables real AI-generated insights after a calculation.
+- `GEMINI_MODEL`: `gemini-3.8-flash` by default.
+- `JWT_SECRET`: a long random secret used to sign authentication tokens.
+- `MONGODB_URI`: `mongodb://mongo:27017/outdoorscore` for Docker.
+
+Open-Meteo weather, air-quality and geocoding endpoints used by the application do not require an API key.
+
+Create a Gemini API key in Google AI Studio: https://aistudio.google.com/app/apikey
+
+Do not commit or publish `.env`.

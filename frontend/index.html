@@ -1,110 +1,105 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OutdoorScore — ¿Cuándo salir al aire libre?</title>
+  <meta name="description" content="OutdoorScore — find the best conditions for outdoor activities." />
+  <title>OutdoorScore — Outdoor conditions, explained</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div class="app-shell">
-
     <header class="app-header">
-      <span class="app-header__mark">🌲</span>
-      <span class="app-header__name">OutdoorScore</span>
+      <a class="brand" href="#" id="brand-home"><span class="brand__mark">🌲</span><span>OutdoorScore</span></a>
+      <nav class="top-nav">
+        <button class="nav-link" id="btn-history">History</button>
+        <button class="nav-link" id="btn-auth">Sign in</button>
+        <button class="lang-toggle" id="btn-language">ES</button>
+      </nav>
     </header>
 
     <main id="view-root">
-
-      <!-- ================= PANTALLA 1: INICIO ================= -->
       <section class="screen" id="screen-home" data-screen>
-        <h1 class="hero-title">¿Qué quieres<br/>hacer hoy?</h1>
-        <p class="hero-sub">Elige una actividad y te decimos si el momento es bueno.</p>
+        <div class="home-layout">
+          <div class="home-copy">
+            <p class="eyebrow" data-i18n="eyebrow">OUTDOOR PLANNING</p>
+            <h1 class="hero-title" data-i18n="heroTitle">Find your best moment outdoors.</h1>
+            <p class="hero-sub" data-i18n="heroSub">Choose an activity, pick a place and get a weather-based score with useful recommendations.</p>
 
-        <div class="activity-grid" id="activity-grid" role="listbox" aria-label="Actividad">
-          <!-- rellenado por JS -->
-        </div>
+            <div class="panel activity-panel">
+              <div class="panel-heading"><div><span class="step">01</span><h2 data-i18n="activityTitle">Choose an activity</h2></div></div>
+              <div class="activity-grid" id="activity-grid" role="listbox" aria-label="Activity"></div>
+            </div>
 
-        <label class="field">
-          <span class="field__label">Ubicación</span>
-          <div class="field__input-row">
-            <span class="field__icon">📍</span>
-            <input type="text" id="location-input" placeholder="Bilbao" value="Bilbao" />
+            <div class="panel preferences-panel">
+              <details class="prefs">
+                <summary data-i18n="preferences">Adjust my preferences</summary>
+                <div class="preference-grid">
+                  <label class="slider-field"><span data-i18n="cold">Cold tolerance</span><input type="range" min="0" max="1" step="0.1" value="0.5" id="pref-cold" /></label>
+                  <label class="slider-field"><span data-i18n="rain">Rain tolerance</span><input type="range" min="0" max="1" step="0.1" value="0.5" id="pref-rain" /></label>
+                  <label class="slider-field"><span data-i18n="wind">Wind tolerance</span><input type="range" min="0" max="1" step="0.1" value="0.5" id="pref-wind" /></label>
+                </div>
+              </details>
+            </div>
           </div>
-        </label>
 
-        <details class="prefs">
-          <summary>Ajustar mis preferencias</summary>
-          <label class="slider-field">
-            <span>Tolerancia al frío</span>
-            <input type="range" min="0" max="1" step="0.1" value="0.5" id="pref-cold" />
-          </label>
-          <label class="slider-field">
-            <span>Tolerancia a la lluvia</span>
-            <input type="range" min="0" max="1" step="0.1" value="0.5" id="pref-rain" />
-          </label>
-          <label class="slider-field">
-            <span>Tolerancia al viento</span>
-            <input type="range" min="0" max="1" step="0.1" value="0.5" id="pref-wind" />
-          </label>
-        </details>
-
-        <button class="btn-primary" id="btn-calcular">CALCULAR</button>
-        <p class="form-error" id="home-error" hidden></p>
+          <div class="home-location">
+            <div class="panel location-panel">
+              <div class="panel-heading"><div><span class="step">02</span><h2 data-i18n="locationTitle">Pick a location</h2></div><span class="location-hint" data-i18n="locationHint">Search or click the map</span></div>
+              <div class="location-search-wrap">
+                <span>⌕</span><input id="location-search" autocomplete="off" placeholder="Search a city or place..." />
+                <div class="suggestions" id="location-suggestions"></div>
+              </div>
+              <div id="map" class="map" aria-label="Location map"></div>
+              <div class="selected-location" id="selected-location"><span>📍</span><div><strong id="selected-location-name">Bilbao, Spain</strong><small id="selected-location-coords">43.2630, -2.9350</small></div></div>
+              <button class="btn-primary" id="btn-calcular"><span data-i18n="calculate">CALCULATE OUTDOORSCORE</span><span>→</span></button>
+              <p class="form-error" id="home-error" hidden></p>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <!-- ================= PANTALLA 2: RESULTADO ================= -->
       <section class="screen" id="screen-result" data-screen hidden>
-        <button class="btn-back" id="btn-back-home">← <span id="result-breadcrumb">Ubicación · Actividad</span></button>
-
-        <div class="score-dial" id="score-dial">
-          <svg viewBox="0 0 120 120" class="score-dial__ring">
-            <circle cx="60" cy="60" r="52" class="score-dial__track" />
-            <circle cx="60" cy="60" r="52" class="score-dial__value" id="score-arc" />
-          </svg>
-          <div class="score-dial__center">
-            <span class="score-dial__number" id="score-number">--</span>
-            <span class="score-dial__label">OUTDOORSCORE</span>
+        <div class="screen-toolbar"><button class="btn-back" id="btn-back-home">← <span data-i18n="newCalculation">New calculation</span></button><span id="result-breadcrumb"></span></div>
+        <div class="result-grid">
+          <div class="result-main panel">
+            <div class="result-header"><div><p class="eyebrow" data-i18n="yourResult">YOUR RESULT</p><h1 id="result-activity-title">OutdoorScore</h1><p id="result-location-title"></p></div><button class="icon-button" id="btn-result-save">☆</button></div>
+            <div class="score-layout">
+              <div class="score-dial" id="score-dial"><svg viewBox="0 0 120 120" class="score-dial__ring"><circle cx="60" cy="60" r="52" class="score-dial__track" /><circle cx="60" cy="60" r="52" class="score-dial__value" id="score-arc" /></svg><div class="score-dial__center"><span class="score-dial__number" id="score-number">--</span><span class="score-dial__label">OUTDOORSCORE</span></div></div>
+              <div class="score-summary"><p class="score-verdict" id="score-verdict"></p><p class="summary-text" id="score-summary-text"></p></div>
+            </div>
+            <div class="metric-row" id="metric-row"></div>
+            <div class="insights-card"><div class="insights-title"><span>✦</span><span data-i18n="aiInsights">AI insights</span><span class="ai-badge">AI</span></div><div id="ai-insights" class="insights-list"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
           </div>
+          <aside class="result-side">
+            <div class="panel side-card"><div class="section-heading-row"><h2 data-i18n="bestMoments">Best moments</h2><span data-i18n="nextHours">next hours</span></div><ol class="top3-list" id="top3-list"></ol></div>
+            <div class="panel side-card"><h2 data-i18n="planAhead">Plan ahead</h2><p data-i18n="compareHint">Compare the next days and find the strongest window.</p><button class="btn-secondary" id="btn-ver-comparativa" data-i18n="compareDays">Compare days</button></div>
+            <div class="panel save-card"><h2 data-i18n="saveTitle">Keep this result</h2><p data-i18n="saveHint">Create a free account to save this calculation and access it later.</p><button class="btn-primary" id="btn-save-result" data-i18n="saveResult">Save result</button><button class="btn-ghost" id="btn-dismiss-save" data-i18n="notNow">Not now</button></div>
+          </aside>
         </div>
-
-        <p class="score-verdict" id="score-verdict">Calculando…</p>
-
-        <div class="metric-row" id="metric-row">
-          <!-- rellenado por JS: temp, viento, lluvia, UV -->
-        </div>
-
-        <h2 class="section-heading">Mejores momentos</h2>
-        <ol class="top3-list" id="top3-list">
-          <!-- rellenado por JS -->
-        </ol>
-
-        <button class="btn-secondary" id="btn-ver-comparativa">Ver comparativa de días</button>
-        <button class="btn-ghost" id="btn-fav">☆ Guardar como favorito</button>
       </section>
 
-      <!-- ================= PANTALLA 3: COMPARATIVAS ================= -->
       <section class="screen" id="screen-compare" data-screen hidden>
-        <button class="btn-back" id="btn-back-result">← Resultado</button>
-        <h1 class="hero-title hero-title--small">¿Mejor día<br/>para salir?</h1>
-
-        <div class="day-bars" id="day-bars">
-          <!-- rellenado por JS -->
-        </div>
-
-        <div class="best-callout" id="best-callout"></div>
+        <div class="screen-toolbar"><button class="btn-back" id="btn-back-result">← <span data-i18n="backResult">Result</span></button></div>
+        <div class="panel compare-panel"><p class="eyebrow" data-i18n="compareEyebrow">FORECAST COMPARISON</p><h1 class="hero-title hero-title--small" data-i18n="compareTitle">Which day looks best?</h1><p class="hero-sub" data-i18n="compareSub">A quick view of the strongest score available each day.</p><div class="day-bars" id="day-bars"></div><div class="best-callout" id="best-callout"></div></div>
       </section>
 
+      <section class="screen" id="screen-history" data-screen hidden>
+        <div class="screen-toolbar"><button class="btn-back" id="btn-back-history">← <span data-i18n="backHome">Home</span></button></div>
+        <div class="panel history-panel"><p class="eyebrow" data-i18n="historyEyebrow">YOUR SAVED RESULTS</p><h1 class="hero-title hero-title--small" data-i18n="historyTitle">History</h1><div id="history-list" class="history-list"></div></div>
+      </section>
     </main>
 
     <p class="status-line" id="status-line" aria-live="polite"></p>
   </div>
 
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/app.js"></script>
+  <div class="modal-backdrop" id="auth-modal" hidden><div class="modal" role="dialog" aria-modal="true"><button class="modal-close" id="auth-close">×</button><p class="eyebrow">OUTDOORSCORE</p><h2 id="auth-title">Save your result</h2><p id="auth-subtitle">Sign in or create a free account to keep your calculation.</p><div class="auth-tabs"><button class="auth-tab active" id="tab-login">Sign in</button><button class="auth-tab" id="tab-register">Create account</button></div><form id="auth-form"><label><span>Name</span><input id="auth-name" autocomplete="name" /></label><label><span>Email</span><input id="auth-email" type="email" autocomplete="email" required /></label><label><span>Password</span><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required /></label><button class="btn-primary" type="submit" id="auth-submit">Sign in</button><p class="form-error" id="auth-error" hidden></p></form></div></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/app.js"></script>
 </body>
 </html>

@@ -14,7 +14,8 @@ services:
     container_name: outdoorscore-user-service
     environment:
       - PORT=4001
-      - MONGODB_URI=mongodb://mongo:27017/outdoorscore
+      - MONGODB_URI=${MONGODB_URI:-mongodb://mongo:27017/outdoorscore}
+      - JWT_SECRET=${JWT_SECRET:-change-this-in-production}
     ports:
       - "4001:4001"
     depends_on:
@@ -25,6 +26,8 @@ services:
     container_name: outdoorscore-analysis-service
     environment:
       - PORT=8001
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.8-flash}
     ports:
       - "8001:8001"
 

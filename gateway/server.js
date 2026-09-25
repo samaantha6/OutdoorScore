@@ -15,6 +15,22 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok", service: "api-gateway" });
 });
 
+app.get("/", (req, res) => {
+  res.json({
+    service: "OutdoorScore API Gateway",
+    health: "/health",
+    endpoints: {
+      users: "/api/users",
+      favorites: "/api/favorites",
+      score: "POST /api/score",
+      forecastScore: "GET /api/forecast-score?activity=...&location_name=...",
+      compare: "GET /api/compare?activity=...&location_name=...",
+      activityRecommendations: "GET /api/activity/{type}/recommendations",
+    },
+    analysisServiceDocs: `${SERVICES.analysisService}/docs`,
+  });
+});
+
 /**
  * Enrutado hacia los microservicios (slide 04):
  *  /api/users/*      -> User & Activity Service (Node.js)
@@ -39,7 +55,7 @@ app.use(
   createProxyMiddleware({
     target: SERVICES.userService,
     changeOrigin: true,
-    pathFilter: ["/users", "/favorites"],
+    pathFilter: ["/users", "/favorites", "/auth", "/history"],
   })
 );
 
@@ -48,7 +64,7 @@ app.use(
   createProxyMiddleware({
     target: SERVICES.analysisService,
     changeOrigin: true,
-    pathFilter: ["/score", "/forecast-score", "/compare", "/activity"],
+    pathFilter: ["/score", "/forecast-score", "/compare", "/activity", "/geocode", "/ai-insights"],
   })
 );
 

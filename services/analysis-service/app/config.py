@@ -21,6 +21,10 @@ class Settings(BaseSettings):
 
     request_timeout_seconds: float = 8.0
 
+    # Optional Gemini API (Google AI Studio free tier when available).
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.8-flash"
+
     class Config:
         env_file = ".env"
 

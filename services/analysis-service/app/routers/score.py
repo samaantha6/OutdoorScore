@@ -13,9 +13,12 @@ from app.models import (
     ScoreResponse,
     CompareResponse,
     DailyComparison,
+    AIInsightsRequest,
+    AIInsightsResponse,
 )
 from app.services.weather_client import geocode_location, fetch_weather_and_air_quality
 from app.services.scoring import calculate_hourly_score, rank_hourly_scores
+from app.services.ai_insights import generate_insights
 
 router = APIRouter()
 
@@ -120,3 +123,21 @@ async def compare_days(
         days.append(DailyComparison(date=day, best_score=best.score, best_hour=best.timestamp, label=best.label))
 
     return CompareResponse(activity=activity, location_name=location_name, days=days)
+
+
+@router.get("/geocode")
+async def geocode(q: str, count: int = Query(default=5, ge=1, le=8)):
+    """Search places for the location picker using Open-Meteo's geocoder."""
+    from app.config import settings
+    import httpx
+    async with httpx.AsyncClient(timeout=settings.request_timeout_seconds) as client:
+        response = await client.get(settings.geocoding_api_base_url, params={"name": q, "count": count, "language": "en", "format": "json"})
+        response.raise_for_status()
+        data = response.json()
+    return {"results": [{"name": r.get("name"), "country": r.get("country"), "admin1": r.get("admin1"), "latitude": r.get("latitude"), "longitude": r.get("longitude")} for r in data.get("results", [])]}
+
+
+@router.post("/ai-insights", response_model=AIInsightsResponse)
+async def ai_insights(req: AIInsightsRequest):
+    result = await generate_insights(req.language, req.activity.value, req.score, req.weather.model_dump(), req.breakdown.model_dump())
+    return AIInsightsResponse(**result)

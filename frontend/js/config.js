@@ -1,15 +1,10 @@
-// Punto único de entrada: la SPA solo habla con el API Gateway (slide 05),
-// nunca directamente con los microservicios.
-const CONFIG = {
-  GATEWAY_URL: "http://localhost:3000",
-};
-
+const CONFIG = { GATEWAY_URL: "http://localhost:3000" };
 const ACTIVITIES = [
-  { key: "senderismo", name: "Senderismo", icon: "🚶" },
-  { key: "running", name: "Running", icon: "🏃" },
-  { key: "ciclismo", name: "Ciclismo", icon: "🚴" },
-  { key: "picnic", name: "Picnic", icon: "🧺" },
-  { key: "camping", name: "Camping", icon: "🏕️" },
-  { key: "fotografia", name: "Fotografía", icon: "📷" },
-  { key: "paseo_perro", name: "Paseo con el perro", icon: "🐕" },
+  { key: "senderismo", name: { en: "Hiking", es: "Senderismo" }, icon: "🥾" },
+  { key: "running", name: { en: "Running", es: "Running" }, icon: "🏃" },
+  { key: "ciclismo", name: { en: "Cycling", es: "Ciclismo" }, icon: "🚴" },
+  { key: "picnic", name: { en: "Picnic", es: "Picnic" }, icon: "🧺" },
+  { key: "camping", name: { en: "Camping", es: "Camping" }, icon: "🏕️" },
+  { key: "fotografia", name: { en: "Photography", es: "Fotografía" }, icon: "📷" },
+  { key: "paseo_perro", name: { en: "Dog walk", es: "Paseo con perro" }, icon: "🐕" },
 ];

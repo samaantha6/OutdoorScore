@@ -78,3 +78,15 @@ class CompareResponse(BaseModel):
     activity: ActivityType
     location_name: Optional[str]
     days: list[DailyComparison]
+
+
+class AIInsightsRequest(BaseModel):
+    language: str = "en"
+    activity: ActivityType
+    score: int = Field(ge=0, le=100)
+    weather: WeatherPoint
+    breakdown: ScoreBreakdown
+
+class AIInsightsResponse(BaseModel):
+    provider: str
+    insights: list[str]
