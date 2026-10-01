@@ -1,0 +1,365 @@
+openapi: 3.0.3
+info:
+  title: OutdoorScore API
+  version: 1.0.0
+  description: |
+    API programática de OutdoorScore, expuesta a través del API Gateway.
+    El gateway enruta a dos microservicios:
+    - **Analysis Service** (Python + FastAPI): cálculo del OutdoorScore, geocodificación e insights con IA.
+    - **User Service** (Node.js + Express + MongoDB): cuentas, autenticación JWT, favoritos e historial.
+servers:
+  - url: http://localhost:3000
+    description: API Gateway (Docker Compose)
+tags:
+  - name: Score
+    description: Cálculo de OutdoorScore (Analysis Service, Python)
+  - name: AI
+    description: Explicaciones generadas con IA
+  - name: Auth
+    description: Registro e inicio de sesión (User Service, Node.js)
+  - name: History
+    description: Historial de resultados guardados
+  - name: Users
+    description: Usuarios y favoritos
+paths:
+  /api/forecast-score:
+    get:
+      tags: [Score]
+      summary: OutdoorScore a partir de la previsión
+      description: Calcula la puntuación 0-100 por hora para una actividad y lugar usando datos de Open-Meteo.
+      parameters:
+        - $ref: '#/components/parameters/activity'
+        - { name: location_name, in: query, schema: { type: string }, example: Bilbao }
+        - { name: latitude, in: query, schema: { type: number }, example: 43.263 }
+        - { name: longitude, in: query, schema: { type: number }, example: -2.935 }
+        - { name: cold_tolerance, in: query, schema: { type: number, minimum: 0, maximum: 1, default: 0.5 } }
+        - { name: rain_tolerance, in: query, schema: { type: number, minimum: 0, maximum: 1, default: 0.5 } }
+        - { name: wind_tolerance, in: query, schema: { type: number, minimum: 0, maximum: 1, default: 0.5 } }
+      responses:
+        '200': { description: Puntuación calculada, content: { application/json: { schema: { $ref: '#/components/schemas/ScoreResponse' } } } }
+        '400': { description: Falta location_name o latitude/longitude }
+  /api/score:
+    post:
+      tags: [Score]
+      summary: OutdoorScore (cuerpo JSON)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ScoreRequest' } } }
+      responses:
+        '200': { description: Puntuación calculada, content: { application/json: { schema: { $ref: '#/components/schemas/ScoreResponse' } } } }
+        '422': { description: Datos de entrada no válidos }
+  /api/compare:
+    get:
+      tags: [Score]
+      summary: Comparar los próximos días
+      parameters:
+        - $ref: '#/components/parameters/activity'
+        - { name: location_name, in: query, schema: { type: string } }
+        - { name: latitude, in: query, schema: { type: number } }
+        - { name: longitude, in: query, schema: { type: number } }
+      responses:
+        '200': { description: Mejor hora y puntuación por día, content: { application/json: { schema: { $ref: '#/components/schemas/CompareResponse' } } } }
+  /api/activity/{activity_type}/recommendations:
+    get:
+      tags: [Score]
+      summary: Recomendaciones para una actividad
+      parameters:
+        - { name: activity_type, in: path, required: true, schema: { $ref: '#/components/schemas/ActivityType' } }
+        - { name: location_name, in: query, schema: { type: string } }
+        - { name: latitude, in: query, schema: { type: number } }
+        - { name: longitude, in: query, schema: { type: number } }
+      responses:
+        '200': { description: Puntuación calculada, content: { application/json: { schema: { $ref: '#/components/schemas/ScoreResponse' } } } }
+  /api/geocode:
+    get:
+      tags: [Score]
+      summary: Buscar lugares (Open-Meteo Geocoding)
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string }, example: Santurtzi }
+        - { name: count, in: query, schema: { type: integer, minimum: 1, maximum: 8, default: 5 } }
+      responses:
+        '200':
+          description: Lugares encontrados
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        country: { type: string }
+                        admin1: { type: string }
+                        latitude: { type: number }
+                        longitude: { type: number }
+  /api/ai-insights:
+    post:
+      tags: [AI]
+      summary: Explicación del resultado con IA
+      description: Genera 3 consejos con Gemini (con reintentos, modelos de respaldo y Groq). Si la IA no está disponible devuelve un texto local.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/AIInsightsRequest' } } }
+      responses:
+        '200':
+          description: Tres consejos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  provider: { type: string, enum: [gemini, groq, local-fallback] }
+                  insights: { type: array, items: { type: string }, minItems: 3, maxItems: 3 }
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Crear cuenta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 6 }
+      responses:
+        '201': { description: Cuenta creada, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } }
+        '409': { description: El email ya existe }
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Iniciar sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: Sesión iniciada, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } }
+        '401': { description: Credenciales incorrectas }
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Usuario de la sesión actual
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200': { description: Usuario, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '401': { description: Token ausente o caducado }
+  /api/history:
+    get:
+      tags: [History]
+      summary: Resultados guardados del usuario
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200': { description: Lista de resultados, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/HistoryItem' } } } } }
+        '401': { description: Autenticación requerida }
+    post:
+      tags: [History]
+      summary: Guardar un resultado
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/HistoryItem' } } }
+      responses:
+        '201': { description: Resultado guardado, content: { application/json: { schema: { $ref: '#/components/schemas/HistoryItem' } } } }
+        '400': { description: Faltan activity o score }
+  /api/users:
+    post:
+      tags: [Users]
+      summary: Crear usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                preferences: { $ref: '#/components/schemas/Preferences' }
+      responses:
+        '201': { description: Usuario creado, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '409': { description: El email ya existe }
+  /api/users/{id}:
+    get:
+      tags: [Users]
+      summary: Obtener usuario
+      parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+      responses:
+        '200': { description: Usuario, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '404': { description: No encontrado }
+    patch:
+      tags: [Users]
+      summary: Actualizar usuario o preferencias
+      parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+      requestBody:
+        content: { application/json: { schema: { type: object, properties: { name: { type: string }, preferences: { $ref: '#/components/schemas/Preferences' } } } } }
+      responses:
+        '200': { description: Usuario actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+  /api/favorites:
+    get:
+      tags: [Users]
+      summary: Listar favoritos
+      parameters: [ { name: userId, in: query, required: true, schema: { type: string } } ]
+      responses:
+        '200': { description: Favoritos, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Favorite' } } } } }
+    post:
+      tags: [Users]
+      summary: Añadir favorito
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/Favorite'
+                - type: object
+                  required: [userId]
+                  properties: { userId: { type: string } }
+      responses:
+        '201': { description: Favoritos actualizados, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Favorite' } } } } }
+  /api/favorites/{favoriteId}:
+    delete:
+      tags: [Users]
+      summary: Eliminar favorito
+      parameters:
+        - { name: favoriteId, in: path, required: true, schema: { type: string } }
+        - { name: userId, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Favorito eliminado }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    activity:
+      name: activity
+      in: query
+      required: true
+      schema: { $ref: '#/components/schemas/ActivityType' }
+  schemas:
+    ActivityType:
+      type: string
+      enum: [senderismo, running, ciclismo, picnic, camping, fotografia, paseo_perro]
+    WeatherPoint:
+      type: object
+      properties:
+        timestamp: { type: string }
+        temperature_c: { type: number }
+        precipitation_probability: { type: number, minimum: 0, maximum: 100 }
+        wind_speed_kmh: { type: number }
+        humidity_percent: { type: number, minimum: 0, maximum: 100 }
+        uv_index: { type: number }
+        air_quality_index: { type: number, nullable: true }
+    ScoreBreakdown:
+      type: object
+      properties:
+        temperature: { type: number }
+        precipitation: { type: number }
+        wind: { type: number }
+        humidity: { type: number }
+        air_quality: { type: number }
+        uv: { type: number }
+    HourlyScore:
+      type: object
+      properties:
+        timestamp: { type: string }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        label: { type: string, enum: [MALAS, REGULARES, BUENAS, EXCELENTES] }
+        weather: { $ref: '#/components/schemas/WeatherPoint' }
+        breakdown: { $ref: '#/components/schemas/ScoreBreakdown' }
+    ScoreRequest:
+      type: object
+      required: [activity]
+      properties:
+        activity: { $ref: '#/components/schemas/ActivityType' }
+        location_name: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        cold_tolerance: { type: number, minimum: 0, maximum: 1, default: 0.5 }
+        rain_tolerance: { type: number, minimum: 0, maximum: 1, default: 0.5 }
+        wind_tolerance: { type: number, minimum: 0, maximum: 1, default: 0.5 }
+    ScoreResponse:
+      type: object
+      properties:
+        activity: { $ref: '#/components/schemas/ActivityType' }
+        location_name: { type: string, nullable: true }
+        latitude: { type: number }
+        longitude: { type: number }
+        best_option: { $ref: '#/components/schemas/HourlyScore' }
+        top_3: { type: array, items: { $ref: '#/components/schemas/HourlyScore' } }
+        hourly_forecast: { type: array, items: { $ref: '#/components/schemas/HourlyScore' } }
+    CompareResponse:
+      type: object
+      properties:
+        activity: { $ref: '#/components/schemas/ActivityType' }
+        location_name: { type: string, nullable: true }
+        days:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { type: string }
+              best_score: { type: integer }
+              best_hour: { type: string }
+              label: { type: string }
+    AIInsightsRequest:
+      type: object
+      required: [activity, score, weather, breakdown]
+      properties:
+        language: { type: string, enum: [en, es], default: en }
+        activity: { $ref: '#/components/schemas/ActivityType' }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        weather: { $ref: '#/components/schemas/WeatherPoint' }
+        breakdown: { $ref: '#/components/schemas/ScoreBreakdown' }
+    Preferences:
+      type: object
+      properties:
+        coldTolerance: { type: number, minimum: 0, maximum: 1, default: 0.5 }
+        rainTolerance: { type: number, minimum: 0, maximum: 1, default: 0.5 }
+        windTolerance: { type: number, minimum: 0, maximum: 1, default: 0.5 }
+    Favorite:
+      type: object
+      required: [activity, locationName]
+      properties:
+        activity: { type: string }
+        locationName: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+    HistoryItem:
+      type: object
+      required: [activity, score]
+      properties:
+        activity: { type: string }
+        activityName: { type: string }
+        locationName: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        score: { type: integer }
+        label: { type: string }
+        timestamp: { type: string, format: date-time }
+        insights: { type: array, items: { type: string } }
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string, format: email }
+        preferences: { $ref: '#/components/schemas/Preferences' }
+        favorites: { type: array, items: { $ref: '#/components/schemas/Favorite' } }
+    AuthResponse:
+      type: object
+      properties:
+        token: { type: string, description: JWT válido 7 días }
+        user: { $ref: '#/components/schemas/User' }

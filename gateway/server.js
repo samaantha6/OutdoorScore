@@ -2,6 +2,9 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import { createProxyMiddleware } from "http-proxy-middleware";
+import { readFileSync } from "node:fs";
+import swaggerUi from "swagger-ui-express";
+import YAML from "yaml";
 import { SERVICES } from "./config/services.js";
 
 dotenv.config();
@@ -15,13 +18,26 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok", service: "api-gateway" });
 });
 
+// Documentación OpenAPI 3.0 de toda la API (gateway + microservicios)
+const openapiSpec = YAML.parse(
+  readFileSync(new URL("./openapi.yaml", import.meta.url), "utf8")
+);
+app.get("/openapi.json", (req, res) => res.json(openapiSpec));
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapiSpec, { customSiteTitle: "OutdoorScore API" }));
+
 app.get("/", (req, res) => {
   res.json({
     service: "OutdoorScore API Gateway",
     health: "/health",
+    openapi: "/openapi.json",
+    swaggerUi: "/docs",
     endpoints: {
       users: "/api/users",
       favorites: "/api/favorites",
+      auth: "POST /api/auth/register · POST /api/auth/login · GET /api/auth/me",
+      history: "GET|POST /api/history",
+      geocode: "GET /api/geocode?q=...",
+      aiInsights: "POST /api/ai-insights",
       score: "POST /api/score",
       forecastScore: "GET /api/forecast-score?activity=...&location_name=...",
       compare: "GET /api/compare?activity=...&location_name=...",
