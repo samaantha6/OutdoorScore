@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     # Optional Gemini API (Google AI Studio free tier when available).
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.8-flash"
+    # Modelos de respaldo de Gemini, separados por comas (se prueban en orden).
+    gemini_fallback_models: str = "gemini-3.5-flash-lite,gemini-3.6-flash"
+
+    # Respaldo opcional: Groq (https://console.groq.com/keys, tiene plan gratuito).
+    groq_api_key: str = ""
+    groq_model: str = "openai/gpt-oss-20b,openai/gpt-oss-120b"
 
     class Config:
         env_file = ".env"
