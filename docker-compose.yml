@@ -14,8 +14,9 @@ services:
     container_name: outdoorscore-user-service
     environment:
       - PORT=4001
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - MONGODB_URI=${MONGODB_URI:-mongodb://mongo:27017/outdoorscore}
-      - JWT_SECRET=${JWT_SECRET:-change-this-in-production}
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in your private .env}
     ports:
       - "4001:4001"
     depends_on:

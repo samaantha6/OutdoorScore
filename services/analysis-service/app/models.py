@@ -72,6 +72,10 @@ class DailyComparison(BaseModel):
     best_score: int
     best_hour: str
     label: str
+    average_score: float | None = None
+    worst_score: int | None = None
+    hours_analyzed: int | None = None
+    weather: WeatherPoint | None = None
 
 
 class CompareResponse(BaseModel):

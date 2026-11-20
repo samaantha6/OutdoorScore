@@ -105,12 +105,15 @@ async def compare_days(
     location_name: str | None = Query(default=None),
     latitude: float | None = Query(default=None),
     longitude: float | None = Query(default=None),
+    cold_tolerance: float = Query(default=0.5, ge=0, le=1),
+    rain_tolerance: float = Query(default=0.5, ge=0, le=1),
+    wind_tolerance: float = Query(default=0.5, ge=0, le=1),
 ):
     """Comparativa entre días para una misma ubicación (slide 03: 'Comparativas')."""
     latitude_r, longitude_r = await _resolve_coordinates(location_name, latitude, longitude)
     weather_points = await fetch_weather_and_air_quality(latitude_r, longitude_r)
 
-    scores = [calculate_hourly_score(wp, activity) for wp in weather_points]
+    scores = [calculate_hourly_score(wp, activity, cold_tolerance=cold_tolerance, rain_tolerance=rain_tolerance, wind_tolerance=wind_tolerance) for wp in weather_points]
 
     by_day: dict[str, list] = {}
     for s in scores:
@@ -120,7 +123,7 @@ async def compare_days(
     days = []
     for day, day_scores in sorted(by_day.items()):
         best = max(day_scores, key=lambda s: s.score)
-        days.append(DailyComparison(date=day, best_score=best.score, best_hour=best.timestamp, label=best.label))
+        days.append(DailyComparison(date=day, best_score=best.score, best_hour=best.timestamp, label=best.label, average_score=round(sum(x.score for x in day_scores)/len(day_scores), 1), worst_score=min(x.score for x in day_scores), hours_analyzed=len(day_scores), weather=best.weather))
 
     return CompareResponse(activity=activity, location_name=location_name, days=days)
 

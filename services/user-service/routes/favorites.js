@@ -1,5 +1,7 @@
 import { Router } from "express";
 import User from "../models/User.js";
+import jwt from "jsonwebtoken";
+function currentId(req) { const raw=req.headers.authorization?.replace(/^Bearer\s+/i, ""); if(!raw || !process.env.JWT_SECRET) throw new Error("Unauthenticated"); return jwt.verify(raw,process.env.JWT_SECRET).sub; }
 
 const router = Router();
 
@@ -11,14 +13,15 @@ const router = Router();
  */
 router.post("/", async (req, res) => {
   try {
-    const { userId, activity, locationName, latitude, longitude } = req.body;
-    if (!userId || !activity || !locationName) {
-      return res.status(400).json({ error: "userId, activity y locationName son obligatorios" });
+    const { activity, activityName, locationName, latitude, longitude, score, label, timestamp, comparison } = req.body;
+    const userId = currentId(req);
+    if (!activity || !locationName) {
+      return res.status(400).json({ error: "activity and locationName are required" });
     }
 
     const user = await User.findByIdAndUpdate(
       userId,
-      { $push: { favorites: { activity, locationName, latitude, longitude } } },
+      { $push: { favorites: { activity, activityName, locationName, latitude, longitude, score, label, timestamp, comparison: Array.isArray(comparison) ? comparison.slice(0,14) : [] } } },
       { new: true, runValidators: true }
     );
     if (!user) return res.status(404).json({ error: "Usuario no encontrado" });
@@ -35,7 +38,7 @@ router.post("/", async (req, res) => {
  */
 router.get("/", async (req, res) => {
   try {
-    const { userId } = req.query;
+    const userId = currentId(req);
     if (!userId) return res.status(400).json({ error: "userId es obligatorio" });
 
     const user = await User.findById(userId);
@@ -52,7 +55,7 @@ router.get("/", async (req, res) => {
  */
 router.delete("/:favoriteId", async (req, res) => {
   try {
-    const { userId } = req.query;
+    const userId = currentId(req);
     const user = await User.findByIdAndUpdate(
       userId,
       { $pull: { favorites: { _id: req.params.favoriteId } } },

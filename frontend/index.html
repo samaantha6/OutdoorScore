@@ -9,15 +9,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div class="app-shell">
     <header class="app-header">
-      <a class="brand" href="#" id="brand-home"><span class="brand__mark">🌲</span><span>OutdoorScore</span></a>
+      <a class="brand" href="#" id="brand-home"><img class="brand__mark" src="assets/outdoorscore-icon.png" alt="" /><span>OutdoorScore</span></a>
       <nav class="top-nav">
-        <button class="nav-link" id="btn-history">History</button>
-        <button class="nav-link" id="btn-auth">Sign in</button>
+        <button class="nav-link" id="btn-history" data-i18n="favorites">Favorites</button>
+        <div class="account-wrap"><button class="nav-link" id="btn-auth" aria-expanded="false" aria-haspopup="true">Sign in</button><div id="account-menu" class="account-menu" hidden><button id="menu-history" type="button" data-i18n="historyTitle">History</button><button id="menu-settings" type="button" data-i18n="settings">Settings</button><button id="menu-logout" type="button" data-i18n="logout">Log out</button></div></div>
         <button class="lang-toggle" id="btn-language">ES</button>
       </nav>
     </header>
@@ -85,21 +86,24 @@
 
       <section class="screen" id="screen-compare" data-screen hidden>
         <div class="screen-toolbar"><button class="btn-back" id="btn-back-result">← <span data-i18n="backResult">Result</span></button></div>
-        <div class="panel compare-panel"><p class="eyebrow" data-i18n="compareEyebrow">FORECAST COMPARISON</p><h1 class="hero-title hero-title--small" data-i18n="compareTitle">Which day looks best?</h1><p class="hero-sub" data-i18n="compareSub">A quick view of the strongest score available each day.</p><div class="day-bars" id="day-bars"></div><div class="best-callout" id="best-callout"></div></div>
+        <div class="panel compare-panel"><p class="eyebrow" data-i18n="compareEyebrow">FORECAST COMPARISON</p><h1 class="hero-title hero-title--small" data-i18n="compareTitle">Which day looks best?</h1><p class="hero-sub" data-i18n="compareSub">A quick view of the strongest score available each day.</p><div class="day-bars" id="day-bars"></div><div class="best-callout" id="best-callout"></div><h2 id="compare-detail-heading">Day-by-day details</h2><div id="compare-details" class="compare-details"></div></div>
       </section>
 
       <section class="screen" id="screen-history" data-screen hidden>
         <div class="screen-toolbar"><button class="btn-back" id="btn-back-history">← <span data-i18n="backHome">Home</span></button></div>
         <div class="panel history-panel"><p class="eyebrow" data-i18n="historyEyebrow">YOUR SAVED RESULTS</p><h1 class="hero-title hero-title--small" data-i18n="historyTitle">History</h1><div id="history-list" class="history-list"></div></div>
       </section>
+      <section class="screen" id="screen-favorites" data-screen hidden><div class="screen-toolbar"><button class="btn-back" id="btn-back-favorites">← Home</button></div><div class="panel history-panel"><p class="eyebrow" data-i18n="favoritesEyebrow">SAVED PLACES</p><h1 class="hero-title hero-title--small" data-i18n="favorites">Favorites</h1><div id="favorites-list" class="history-list"></div></div></section>
+      <section class="screen" id="screen-settings" data-screen hidden><div class="screen-toolbar"><button class="btn-back" id="btn-back-settings">← Home</button></div><div class="panel settings-panel"><p class="eyebrow">OUTDOORSCORE</p><h1 class="hero-title hero-title--small" data-i18n="settings">Settings</h1><form id="settings-form"><label><span data-i18n="displayName">Display name</span><input id="settings-name" maxlength="80" required /></label><h2 data-i18n="preferences">Preferences</h2><div class="preference-grid"><label><span data-i18n="cold">Cold tolerance</span><input type="range" min="0" max="1" step="0.1" id="settings-cold" /></label><label><span data-i18n="rain">Rain tolerance</span><input type="range" min="0" max="1" step="0.1" id="settings-rain" /></label><label><span data-i18n="wind">Wind tolerance</span><input type="range" min="0" max="1" step="0.1" id="settings-wind" /></label></div><button class="btn-primary" type="submit" data-i18n="saveSettings">Save settings</button></form><p id="settings-status" aria-live="polite"></p></div></section>
     </main>
 
     <p class="status-line" id="status-line" aria-live="polite"></p>
   </div>
 
-  <div class="modal-backdrop" id="auth-modal" hidden><div class="modal" role="dialog" aria-modal="true"><button class="modal-close" id="auth-close">×</button><p class="eyebrow">OUTDOORSCORE</p><h2 id="auth-title">Save your result</h2><p id="auth-subtitle">Sign in or create a free account to keep your calculation.</p><div class="auth-tabs"><button class="auth-tab active" id="tab-login">Sign in</button><button class="auth-tab" id="tab-register">Create account</button></div><form id="auth-form"><label><span>Name</span><input id="auth-name" autocomplete="name" /></label><label><span>Email</span><input id="auth-email" type="email" autocomplete="email" required /></label><label><span>Password</span><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required /></label><button class="btn-primary" type="submit" id="auth-submit">Sign in</button><p class="form-error" id="auth-error" hidden></p></form></div></div>
+  <div class="modal-backdrop" id="auth-modal" hidden><div class="modal" role="dialog" aria-modal="true"><button class="modal-close" id="auth-close">×</button><p class="eyebrow">OUTDOORSCORE</p><h2 id="auth-title">Save your result</h2><p id="auth-subtitle">Sign in or create a free account to keep your calculation.</p><div class="auth-tabs"><button class="auth-tab active" id="tab-login">Sign in</button><button class="auth-tab" id="tab-register">Create account</button></div><form id="auth-form"><label><span>Name</span><input id="auth-name" autocomplete="name" /></label><label><span>Email</span><input id="auth-email" type="email" autocomplete="email" required /></label><label><span>Password</span><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required /></label><button class="btn-primary" type="submit" id="auth-submit">Sign in</button><p class="form-error" id="auth-error" hidden></p></form><div class="google-auth-container"><div class="auth-separator">or</div><div id="google-signin"></div><p id="google-help" class="muted" hidden></p></div></div></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/app.js"></script>
 </body>
 </html>
