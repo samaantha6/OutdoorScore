@@ -30,8 +30,7 @@ app.get("/", (req, res) => {
   });
 });
 
-// Rutas RESTful (slide 04):
-// POST /users · GET /users/{id} · POST /favorites · GET /favorites
+// Rutas RESTful
 app.use("/auth", authRouter);
 app.use("/history", historyRouter);
 app.use("/favorites", favoritesRouter);

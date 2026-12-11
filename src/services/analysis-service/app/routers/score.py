@@ -1,10 +1,3 @@
-"""
-Endpoints RESTful del Outdoor Analysis Service (slide 04/05):
- POST /score                          -> cálculo puntual con lat/lon o nombre de lugar
- GET  /forecast-score                 -> previsión horaria completa (próximos días)
- GET  /activity/{type}/recommendations -> mejor momento (1ª, 2ª, 3ª opción)
- GET  /compare                        -> comparativa entre días para una actividad
-"""
 from fastapi import APIRouter, HTTPException, Query
 
 from app.models import (

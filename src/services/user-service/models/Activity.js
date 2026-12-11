@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 /**
- * Catálogo de actividades soportadas (slide 03):
+ * Catálogo de actividades soportadas:
  * senderismo, running, ciclismo, camping, picnic, fotografía, paseo con el perro.
  * scoringWeights se mantiene como referencia informativa; el cálculo real
  * de pesos vive en el Outdoor Analysis Service (Python).

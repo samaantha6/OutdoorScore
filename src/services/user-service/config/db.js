@@ -1,8 +1,7 @@
 import mongoose from "mongoose";
 
 /**
- * Conecta con MongoDB (slide 05: "Persistencia - MongoDB: datos no
- * relacionales (usuarios, favoritos, histórico)").
+ * Conecta con MongoDB
  */
 export async function connectDB() {
   const uri = process.env.MONGODB_URI || "mongodb://localhost:27017/outdoorscore";

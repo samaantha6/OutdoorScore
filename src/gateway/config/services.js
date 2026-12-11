@@ -1,5 +1,5 @@
 /**
- * URLs de los microservicios destino (slide 04).
+ * URLs de los microservicios destino.
  * En docker-compose se resuelven por nombre de servicio;
  * en local, por localhost + puerto.
  */
