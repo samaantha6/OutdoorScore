@@ -32,7 +32,7 @@ class ScoreRequest(BaseModel):
     location_name: Optional[str] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
-    # Preferencias del usuario (slide 3: tolerancia al frío, lluvia, viento)
+    # Preferencias del usuario (tolerancia al frío, lluvia, viento)
     cold_tolerance: float = Field(default=0.5, ge=0, le=1)
     rain_tolerance: float = Field(default=0.5, ge=0, le=1)
     wind_tolerance: float = Field(default=0.5, ge=0, le=1)
