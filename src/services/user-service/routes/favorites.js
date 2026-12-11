@@ -7,7 +7,6 @@ const router = Router();
 
 /**
  * POST /favorites
- * Body: { userId, activity, locationName, latitude, longitude }
  * Añade una ubicación/actividad favorita al usuario (slide 03: "Preferencias
  * y favoritos - guarda ubicaciones/actividades favoritas").
  */
@@ -33,13 +32,13 @@ router.post("/", async (req, res) => {
 });
 
 /**
- * GET /favorites?userId=...
+ * GET /favorites
  * Lista los favoritos de un usuario.
  */
 router.get("/", async (req, res) => {
   try {
     const userId = currentId(req);
-    if (!userId) return res.status(400).json({ error: "userId es obligatorio" });
+    if (!userId) return res.status(400).json({ error: "Unauthenticated" });
 
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ error: "Usuario no encontrado" });
@@ -51,7 +50,7 @@ router.get("/", async (req, res) => {
 });
 
 /**
- * DELETE /favorites/:favoriteId?userId=...
+ * DELETE /favorites/:favoriteId
  */
 router.delete("/:favoriteId", async (req, res) => {
   try {

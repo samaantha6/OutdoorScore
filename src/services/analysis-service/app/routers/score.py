@@ -96,7 +96,7 @@ async def activity_recommendations(
 ):
     """Alias semántico de /forecast-score pensado para la ruta de la slide 04:
     GET /activity/{type}/recommendations"""
-    return await forecast_score(activity_type, location_name, latitude, longitude)
+    return await forecast_score(activity_type, location_name, latitude, longitude, 0.5, 0.5, 0.5)
 
 
 @router.get("/compare", response_model=CompareResponse)

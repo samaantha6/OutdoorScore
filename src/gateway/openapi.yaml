@@ -19,8 +19,8 @@ tags:
     description: Registro e inicio de sesión (User Service, Node.js)
   - name: History
     description: Historial de resultados guardados
-  - name: Users
-    description: Usuarios y favoritos
+  - name: Favorites
+    description: Favoritos del usuario autenticado
 paths:
   /api/forecast-score:
     get:
@@ -156,6 +156,26 @@ paths:
       responses:
         '200': { description: Usuario, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
         '401': { description: Token ausente o caducado }
+    patch:
+      tags: [Auth]
+      summary: Actualizar perfil propio
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, properties: { name: { type: string }, preferences: { $ref: '#/components/schemas/Preferences' } } } } }
+      responses:
+        '200': { description: Usuario actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '401': { description: Sesión no válida }
+  /api/auth/google:
+    post:
+      tags: [Auth]
+      summary: Iniciar sesión con Google
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [credential], properties: { credential: { type: string, description: Google ID token } } } } }
+      responses:
+        '200': { description: Sesión iniciada, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } }
+        '401': { description: Credencial no válida }
   /api/history:
     get:
       tags: [History]
@@ -174,71 +194,34 @@ paths:
       responses:
         '201': { description: Resultado guardado, content: { application/json: { schema: { $ref: '#/components/schemas/HistoryItem' } } } }
         '400': { description: Faltan activity o score }
-  /api/users:
-    post:
-      tags: [Users]
-      summary: Crear usuario
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [name, email]
-              properties:
-                name: { type: string }
-                email: { type: string, format: email }
-                preferences: { $ref: '#/components/schemas/Preferences' }
-      responses:
-        '201': { description: Usuario creado, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
-        '409': { description: El email ya existe }
-  /api/users/{id}:
-    get:
-      tags: [Users]
-      summary: Obtener usuario
-      parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
-      responses:
-        '200': { description: Usuario, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
-        '404': { description: No encontrado }
-    patch:
-      tags: [Users]
-      summary: Actualizar usuario o preferencias
-      parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
-      requestBody:
-        content: { application/json: { schema: { type: object, properties: { name: { type: string }, preferences: { $ref: '#/components/schemas/Preferences' } } } } }
-      responses:
-        '200': { description: Usuario actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
   /api/favorites:
     get:
-      tags: [Users]
+      tags: [Favorites]
       summary: Listar favoritos
-      parameters: [ { name: userId, in: query, required: true, schema: { type: string } } ]
+      security: [ { bearerAuth: [] } ]
       responses:
         '200': { description: Favoritos, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Favorite' } } } } }
     post:
-      tags: [Users]
+      tags: [Favorites]
       summary: Añadir favorito
+      security: [ { bearerAuth: [] } ]
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              allOf:
-                - $ref: '#/components/schemas/Favorite'
-                - type: object
-                  required: [userId]
-                  properties: { userId: { type: string } }
+              $ref: '#/components/schemas/Favorite'
       responses:
         '201': { description: Favoritos actualizados, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Favorite' } } } } }
   /api/favorites/{favoriteId}:
     delete:
-      tags: [Users]
+      tags: [Favorites]
       summary: Eliminar favorito
+      security: [ { bearerAuth: [] } ]
       parameters:
         - { name: favoriteId, in: path, required: true, schema: { type: string } }
-        - { name: userId, in: query, required: true, schema: { type: string } }
       responses:
-        '200': { description: Favorito eliminado }
+        '200': { description: Favoritos actualizados, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Favorite' } } } } }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -333,10 +316,25 @@ components:
       type: object
       required: [activity, locationName]
       properties:
+        _id: { type: string, readOnly: true }
         activity: { type: string }
+        activityName: { type: string }
         locationName: { type: string }
         latitude: { type: number }
         longitude: { type: number }
+        score: { type: number }
+        label: { type: string }
+        timestamp: { type: string, format: date-time }
+        comparison:
+          type: array
+          maxItems: 14
+          items:
+            type: object
+            properties:
+              date: { type: string }
+              best_score: { type: number }
+              best_hour: { type: string }
+              label: { type: string }
     HistoryItem:
       type: object
       required: [activity, score]

@@ -32,7 +32,6 @@ app.get("/", (req, res) => {
     openapi: "/openapi.json",
     swaggerUi: "/docs",
     endpoints: {
-      users: "/api/users",
       favorites: "/api/favorites",
       auth: "POST /api/auth/register · POST /api/auth/login · GET /api/auth/me",
       history: "GET|POST /api/history",
@@ -47,31 +46,13 @@ app.get("/", (req, res) => {
   });
 });
 
-/**
- * Enrutado hacia los microservicios (slide 04):
- *  /api/users/*      -> User & Activity Service (Node.js)
- *  /api/favorites/*  -> User & Activity Service (Node.js)
- *  /api/score/*      -> Outdoor Analysis Service (Python)
- *  /api/forecast-score, /api/compare, /api/activity/* -> idem
- *
- * El gateway es el único punto de entrada para la SPA (slide 05).
- * TODO: añadir middleware de autenticación (JWT) aquí cuando se implemente
- * el registro/login de usuarios.
- */
-// Montamos ambos proxies en el mismo prefijo "/api": Express ya recorta ese
-// prefijo de req.url antes de pasarlo al middleware, así que lo que llega al
-// proxy es ya la ruta "nativa" del microservicio (p.ej. "/forecast-score"),
-// sin necesidad de pathRewrite. pathFilter decide a qué peticiones responde
-// cada proxy dentro de ese prefijo común.
-// pathFilter hace matching por prefijo de string (no hace falta "/**"):
-// "/users" ya matchea también "/users/123". No se pueden mezclar strings
-// planos con globs en el mismo array (http-proxy-middleware lo rechaza).
+
 app.use(
   "/api",
   createProxyMiddleware({
     target: SERVICES.userService,
     changeOrigin: true,
-    pathFilter: ["/users", "/favorites", "/auth", "/history"],
+    pathFilter: ["/favorites", "/auth", "/history"],
   })
 );
 
