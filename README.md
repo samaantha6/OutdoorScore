@@ -248,6 +248,7 @@ OutdoorScore/
 │   │       ├── Dockerfile
 │   │       └── package.json
 │   ├── .env.example
+│   ├── README.md
 │   └── docker-compose.yml
 ├── .gitignore
 └── README.md
