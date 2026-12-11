@@ -26,8 +26,6 @@ async def _resolve_coordinates(location_name: str | None, lat: float | None, lon
 
 @router.post("/score", response_model=ScoreResponse)
 async def calculate_score(req: ScoreRequest):
-    """Calcula el OutdoorScore para una actividad y ubicación, devolviendo
-    el mejor momento y el top 3 de opciones (slide 07: '1ª, 2ª y 3ª opción')."""
     latitude, longitude = await _resolve_coordinates(req.location_name, req.latitude, req.longitude)
 
     try:
@@ -67,7 +65,6 @@ async def forecast_score(
     rain_tolerance: float = Query(default=0.5, ge=0, le=1),
     wind_tolerance: float = Query(default=0.5, ge=0, le=1),
 ):
-    """Versión GET de /score, útil para consumo directo desde el frontend."""
     req = ScoreRequest(
         activity=activity,
         location_name=location_name,
@@ -87,8 +84,7 @@ async def activity_recommendations(
     latitude: float | None = Query(default=None),
     longitude: float | None = Query(default=None),
 ):
-    """Alias semántico de /forecast-score pensado para la ruta de la slide 04:
-    GET /activity/{type}/recommendations"""
+
     return await forecast_score(activity_type, location_name, latitude, longitude, 0.5, 0.5, 0.5)
 
 
@@ -102,7 +98,6 @@ async def compare_days(
     rain_tolerance: float = Query(default=0.5, ge=0, le=1),
     wind_tolerance: float = Query(default=0.5, ge=0, le=1),
 ):
-    """Comparativa entre días para una misma ubicación (slide 03: 'Comparativas')."""
     latitude_r, longitude_r = await _resolve_coordinates(location_name, latitude, longitude)
     weather_points = await fetch_weather_and_air_quality(latitude_r, longitude_r)
 
