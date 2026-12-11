@@ -1,7 +1,5 @@
 """
 Esquemas Pydantic para el Outdoor Analysis Service.
-Corresponden a las actividades y factores descritos en las slides 03-06:
-senderismo, running, ciclismo, picnic, camping, fotografía, paseo con el perro.
 """
 from enum import Enum
 from typing import Optional

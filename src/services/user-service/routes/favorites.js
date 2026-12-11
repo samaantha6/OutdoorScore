@@ -7,8 +7,7 @@ const router = Router();
 
 /**
  * POST /favorites
- * Añade una ubicación/actividad favorita al usuario (slide 03: "Preferencias
- * y favoritos - guarda ubicaciones/actividades favoritas").
+ * Añade una ubicación/actividad favorita al usuario
  */
 router.post("/", async (req, res) => {
   try {

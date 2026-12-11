@@ -1,8 +1,8 @@
 """
 Motor de cálculo del OutdoorScore.
 
-Cada actividad tiene "pesos" distintos para cada factor (slide 03/04:
-"Puntuación 0-100 ponderada según temperatura, lluvia, viento, humedad y
+Cada actividad tiene "pesos" distintos para cada factor
+("Puntuación 0-100 ponderada según temperatura, lluvia, viento, humedad y
 calidad del aire, adaptada a cada actividad").
 
 Para cada factor se calcula una sub-puntuación 0-100 mediante una función

@@ -1,13 +1,8 @@
 """
-Cliente para las APIs externas de datos abiertos (slide 06):
+Cliente para las APIs externas de datos abiertos:
  - Geocoding: nombre de ciudad -> lat/lon
  - Meteorológica: temperatura, lluvia, viento, humedad, UV (Open-Meteo, sin API key)
  - Calidad del aire: European AQI (Open-Meteo Air Quality, sin API key)
-
-Usamos Open-Meteo porque es gratuito, sin registro y encaja con el requisito
-de "datos abiertos en tiempo real" de la propuesta. Se puede sustituir por
-AEMET / portales regionales sin tocar el resto del servicio, ya que este
-módulo es el único punto de acoplamiento con proveedores externos.
 """
 import httpx
 from app.config import settings

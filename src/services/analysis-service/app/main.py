@@ -1,5 +1,5 @@
 """
-Outdoor Analysis Service (Python + FastAPI) - slide 04/05.
+Outdoor Analysis Service (Python + FastAPI)
 Microservicio responsable del cálculo del OutdoorScore y las recomendaciones.
 Documentado automáticamente en OpenAPI 3.0 -> /docs (Swagger UI) y /openapi.json
 """
