@@ -285,7 +285,7 @@ The final presentation is available in the [`presentation/`](presentation/) dire
 
 - Forecast accuracy depends on external providers; the score is guidance, not a safety guarantee.
 - AI availability depends on provider quotas and configured models.
-- This is a local academic prototype, not a hardened public production deployment. Legacy user routes require an authorization review before public deployment.
+- This is a local academic prototype, not a hardened public production deployment.
 - Future work could include automated integration tests, updated API documentation, alerts, improved caching and a cloud deployment with HTTPS, managed secrets and a protected database.
 
 ## Author
